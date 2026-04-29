@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Campeonato de Fútbol</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f4f4f4;
+      text-align: center;
+    }
+    h1 {
+      background: #222;
+      color: white;
+      padding: 10px;
+    }
+    table {
+      margin: 20px auto;
+      border-collapse: collapse;
+      width: 60%;
+      background: white;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+    th {
+      background: #333;
+      color: white;
+    }
+    .ganador {
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🏆 Campeonato de Fútbol</h1>
+
+<h2>Tabla de Posiciones</h2>
+<table id="tabla">
+  <thead>
+    <tr>
+      <th>Equipo</th>
+      <th>Puntos</th>
+      <th>GF</th>
+      <th>GC</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<h2>Fixture / Resultados</h2>
+<table id="fixture">
+  <thead>
+    <tr>
+      <th>Local</th>
+      <th>Resultado</th>
+      <th>Visitante</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+const equipos = {
+  "Boca": { puntos: 0, gf: 0, gc: 0 },
+  "River": { puntos: 0, gf: 0, gc: 0 },
+  "Racing": { puntos: 0, gf: 0, gc: 0 },
+  "Independiente": { puntos: 0, gf: 0, gc: 0 }
+};
+
+const partidos = [
+  { local: "Boca", visitante: "River", gl: 2, gv: 1 },
+  { local: "Racing", visitante: "Independiente", gl: 0, gv: 0 },
+  { local: "Boca", visitante: "Racing", gl: 3, gv: 2 },
+  { local: "River", visitante: "Independiente", gl: 1, gv: 2 }
+];
+
+function calcularTabla() {
+  partidos.forEach(p => {
+    equipos[p.local].gf += p.gl;
+    equipos[p.local].gc += p.gv;
+    equipos[p.visitante].gf += p.gv;
+    equipos[p.visitante].gc += p.gl;
+
+    if (p.gl > p.gv) {
+      equipos[p.local].puntos += 3;
+    } else if (p.gl < p.gv) {
+      equipos[p.visitante].puntos += 3;
+    } else {
+      equipos[p.local].puntos += 1;
+      equipos[p.visitante].puntos += 1;
+    }
+  });
+}
+
+function mostrarTabla() {
+  const tbody = document.querySelector("#tabla tbody");
+  tbody.innerHTML = "";
+
+  const lista = Object.entries(equipos)
+    .sort((a, b) => b[1].puntos - a[1].puntos);
+
+  lista.forEach(([nombre, datos]) => {
+    const fila = `
+      <tr>
+        <td>${nombre}</td>
+        <td>${datos.puntos}</td>
+        <td>${datos.gf}</td>
+        <td>${datos.gc}</td>
+      </tr>
+    `;
+    tbody.innerHTML += fila;
+  });
+}
+
+function mostrarFixture() {
+  const tbody = document.querySelector("#fixture tbody");
+  tbody.innerHTML = "";
+
+  partidos.forEach(p => {
+    const fila = `
+      <tr>
+        <td>${p.local}</td>
+        <td class="${p.gl > p.gv ? 'ganador' : ''}">
+          ${p.gl} - ${p.gv}
+        </td>
+        <td>${p.visitante}</td>
+      </tr>
+    `;
+    tbody.innerHTML += fila;
+  });
+}
+
+// Ejecutar
+calcularTabla();
+mostrarTabla();
+mostrarFixture();
+</script>
+
+</body>
+</html>
